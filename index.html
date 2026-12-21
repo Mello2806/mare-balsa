@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maré da balsa</title>
+<meta name="description" content="Maré, correnteza e vento no canal da balsa Santos ↔ Guarujá">
+<meta name="theme-color" content="#17462b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Maré">
+<style>
+  :root {
+    --fundo: #f3efe4;
+    --cartao: #ffffff;
+    --borda: #ddd5c2;
+    --tinta: #14261c;
+    --apagado: #5b685e;
+    --verde: #1d7a3e;
+    --verde-claro: #e3f1e6;
+    --calmo: #ffd98a;
+    --calmo-tinta: #7a4a00;
+    --alerta: #b3261e;
+    --alerta-claro: #fde7e4;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--fundo); color: var(--tinta); font: 17px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         padding: max(14px, env(safe-area-inset-top)) 14px max(24px, env(safe-area-inset-bottom)); }
+  main { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+
+  header { display: flex; align-items: center; gap: 10px; }
+  header h1 { font-size: 22px; letter-spacing: -.01em; }
+  header p { font-size: 13px; color: var(--apagado); }
+  #atualizar { margin-left: auto; border: 1px solid var(--borda); background: var(--cartao); color: var(--tinta);
+               font: inherit; font-size: 14px; padding: 8px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+  #atualizar:active { background: var(--verde-claro); }
+  #atualizar.girando span { display: inline-block; animation: gira 1s linear infinite; }
+  @keyframes gira { to { transform: rotate(360deg); } }
+
+  .cartao { background: var(--cartao); border: 1px solid var(--borda); border-radius: 16px; padding: 16px; }
+  .rotulo { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--apagado); margin-bottom: 6px; }
+
+  /* agora */
+  .fase { display: flex; align-items: center; gap: 12px; }
+  .seta { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; flex: none;
+          background: var(--verde-claro); color: var(--verde); font-size: 32px; font-weight: 800; }
+  .seta.parada { background: #fff1cf; color: var(--calmo-tinta); }
+  .fase h2 { font-size: 30px; line-height: 1.1; }
+  .fase p { color: var(--apagado); font-size: 15px; }
+  .linhas { margin-top: 14px; display: grid; gap: 8px; }
+  .linha { display: flex; justify-content: space-between; gap: 10px; font-size: 16px; border-top: 1px solid #eee8da; padding-top: 8px; }
+  .linha > span:first-child { color: var(--apagado); }
+  .linha b { text-align: right; }
+  .bolinhas { letter-spacing: 2px; color: var(--verde); }
+  .bolinhas.forte { color: var(--alerta); }
+
+  .aviso { display: none; background: var(--alerta-claro); color: var(--alerta); border: 1px solid #f3b7b0;
+           border-radius: 12px; padding: 10px 12px; font-size: 15px; font-weight: 600; margin-top: 12px; }
+
+  /* calma */
+  .janelas { display: grid; gap: 8px; }
+  .janela { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: #faf6ec; border: 1px solid #efe5cc; }
+  .janela.proxima { background: #fff3d6; border-color: #f1cf7e; }
+  .janela .h { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .janela .d { font-size: 13px; color: var(--apagado); }
+  .janela .tag { margin-left: auto; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+  .tag.ok { background: var(--verde-claro); color: var(--verde); }
+  .tag.vento { background: var(--alerta-claro); color: var(--alerta); }
+  .tag.agora { background: var(--verde); color: #fff; }
+  .explica { font-size: 13px; color: var(--apagado); margin-top: 8px; }
+
+  /* gráfico */
+  #grafico svg { display: block; width: 100%; height: auto; }
+  #grafico text { font: 13px system-ui, sans-serif; fill: var(--apagado); }
+  #grafico .ext { fill: var(--tinta); font-weight: 700; }
+
+  /* marés */
+  table { width: 100%; border-collapse: collapse; font-size: 17px; }
+  td { padding: 8px 0; border-top: 1px solid #eee8da; }
+  tr:first-child td { border-top: 0; }
+  td.tipo { font-weight: 700; }
+  td.tipo.alta { color: var(--verde); }
+  td.tipo.baixa { color: #2d5c80; }
+  td.dia { color: var(--apagado); font-size: 14px; }
+  td.hora { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+  footer { font-size: 12px; color: var(--apagado); text-align: center; padding: 4px 8px; }
+  #estado { font-size: 13px; color: var(--apagado); text-align: center; }
+  #estado.ruim { color: var(--alerta); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Maré da balsa</h1>
+      <p>Santos ↔ Guarujá · Ponta da Praia</p>
+    </div>
+    <button id="atualizar" aria-label="Atualizar"><span>↻</span> Atualizar</button>
+  </header>
+  <div id="estado">Carregando…</div>
+
+  <section class="cartao" id="agora" hidden>
+    <div class="rotulo">Agora</div>
+    <div class="fase">
+      <div class="seta" id="seta">↓</div>
+      <div><h2 id="faseTxt">—</h2><p id="faseSub"></p></div>
+    </div>
+    <div class="linhas">
+      <div class="linha"><span>Correnteza</span><b><span class="bolinhas" id="bolinhas"></span> <span id="forcaTxt"></span></b></div>
+      <div class="linha"><span id="mudaRot">Muda</span><b id="mudaTxt">—</b></div>
+      <div class="linha"><span>Vento</span><b id="ventoTxt">—</b></div>
+    </div>
+    <div class="aviso" id="aviso"></div>
+  </section>
+
+  <section class="cartao" id="calma" hidden>
+    <div class="rotulo">Horários de água mais calma</div>
+    <div class="janelas" id="janelas"></div>
+    <p class="explica">Perto da maré alta e da baixa a água quase para e a correnteza fica fraca.</p>
+  </section>
+
+  <section class="cartao" id="grafico" hidden>
+    <div class="rotulo">Maré de hoje e amanhã</div>
+    <div id="svg"></div>
+  </section>
+
+  <section class="cartao" id="mares" hidden>
+    <div class="rotulo">Próximas marés</div>
+    <table id="tabela"></table>
+  </section>
+
+  <footer>Previsão de modelo (Open-Meteo), pode variar um pouco. Na dúvida, vale a tábua de marés da Marinha.</footer>
+</main>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------- ajustes
+const LAT = -23.986, LON = -46.296;   // canal, na altura da balsa
+const EIXO = 345;                      // rumo do canal no sentido do porto (para onde a enchente corre)
+const ESTOFO = 0.08;                   // m/h: abaixo disso a maré está quase parada
+const FORCA = [0.08, 0.22];            // fraca < 0,08 ≤ média < 0,22 ≤ forte (m/h)
+const VENTO_OK = 12, MAROLA = 8;       // nós
+const TZ = "America/Sao_Paulo";
+const BASE = `latitude=${LAT}&longitude=${LON}&timezone=GMT&past_days=1&forecast_days=3`;
+const URL_MAR = `https://marine-api.open-meteo.com/v1/marine?${BASE}&hourly=sea_level_height_msl&cell_selection=sea`;
+const URL_AR = `https://api.open-meteo.com/v1/forecast?${BASE}&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m,is_day&wind_speed_unit=kn`;
+const GUARDADO = "mare-balsa-v1";
+const H = 3600e3, MIN = 60e3;
+
+const $ = id => document.getElementById(id);
+const fHora = new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+const fDia = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" });
+const fSemana = new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, weekday: "long" });
+const fH = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "numeric", hourCycle: "h23" });
+const hora = ms => fHora.format(ms);
+const horaDoDia = ms => +fH.format(ms);
+function dia(ms) {
+  const d = fDia.format(ms), agora = Date.now();
+  if (d === fDia.format(agora)) return "hoje";
+  if (d === fDia.format(agora + 24 * H)) return "amanhã";
+  if (d === fDia.format(agora - 24 * H)) return "ontem";
+  return fSemana.format(ms).replace("-feira", "");
+}
+function duracao(min) {
+  if (min < 60) return `${min} min`;
+  const h = Math.floor(min / 60), m = min % 60;
+  return m ? `${h}h${String(m).padStart(2, "0")}` : `${h}h`;
+}
+const DIRECOES = ["norte", "nordeste", "leste", "sudeste", "sul", "sudoeste", "oeste", "noroeste"];
+
+// ---------------------------------------------------------------- contas (mesmas da Torre · Maré)
+function curvaFina(tempos, alturas) {
+  const p = [];
+  tempos.forEach((t, i) => { if (alturas[i] != null) p.push([Date.parse(t + "Z"), alturas[i]]); });
+  const T = [], A = [], R = [];
+  for (let i = 0; i < p.length - 1; i++) {
+    if (p[i + 1][0] - p[i][0] !== H) continue;
+    const p0 = p[Math.max(i - 1, 0)][1], p1 = p[i][1], p2 = p[i + 1][1], p3 = p[Math.min(i + 2, p.length - 1)][1];
+    const a = -p0 / 2 + 3 * p1 / 2 - 3 * p2 / 2 + p3 / 2, b = p0 - 5 * p1 / 2 + 2 * p2 - p3 / 2, c = -p0 / 2 + p2 / 2;
+    for (let k = 0; k < 60; k += 5) {
+      const u = k / 60;
+      T.push(p[i][0] + k * MIN);
+      A.push(((a * u + b) * u + c) * u + p1);
+      R.push((3 * a * u + 2 * b) * u + c);
+    }
+  }
+  return { T, A, R };
+}
+function extremos(f) {
+  const ext = [];
+  for (let i = 1; i < f.T.length; i++) {
+    const ta = f.R[i - 1], tb = f.R[i];
+    if (!((ta > 0 && tb <= 0) || (ta < 0 && tb >= 0))) continue;
+    const alta = ta > 0, e = { alta, t: f.T[i], h: f.A[i], i };
+    const ult = ext[ext.length - 1];
+    if (ult && ult.alta === alta) { if ((e.h > ult.h) === alta) ext[ext.length - 1] = e; continue; }
+    if (ult && Math.abs(e.h - ult.h) < 0.10) { ext.pop(); continue; }
+    ext.push(e);
+  }
+  return ext;
+}
+function estofos(f, ext) {
+  return ext.map(e => {
+    let i = e.i, j = e.i;
+    while (i > 0 && Math.abs(f.R[i - 1]) < ESTOFO) i--;
+    while (j < f.T.length - 1 && Math.abs(f.R[j + 1]) < ESTOFO) j++;
+    return { ini: f.T[i], fim: f.T[j], alta: e.alta };
+  });
+}
+const faseDe = r => Math.abs(r) < ESTOFO ? "parada" : r > 0 ? "enchendo" : "vazando";
+const forcaDe = r => { const v = Math.abs(r); return v < FORCA[0] ? "fraca" : v < FORCA[1] ? "média" : "forte"; };
+function relacao(fase, ventoDe) {
+  if (fase === "parada") return "sem corrente";
+  const corrente = fase === "enchendo" ? EIXO : (EIXO + 180) % 360;
+  const dif = Math.abs(((corrente - (ventoDe + 180) % 360) + 540) % 360 - 180);
+  return dif > 135 ? "contra" : dif < 45 ? "a favor" : "de lado";
+}
+const forcaVento = kn => kn < 8 ? "fraco" : kn < 15 ? "moderado" : "forte";
+
+// ---------------------------------------------------------------- dados
+async function baixar() {
+  const [mar, ar] = await Promise.all([URL_MAR, URL_AR].map(async u => {
+    const r = await fetch(u, { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  }));
+  const pacote = { quando: Date.now(), mar: mar.hourly, ar: ar.hourly };
+  try { localStorage.setItem(GUARDADO, JSON.stringify(pacote)); } catch (e) {}
+  return pacote;
+}
+function guardado() { try { return JSON.parse(localStorage.getItem(GUARDADO)); } catch (e) { return null; } }
+
+function montar(p) {
+  const f = curvaFina(p.mar.time, p.mar.sea_level_height_msl);
+  if (f.T.length < 50) throw new Error("sem dados de maré");
+  const ext = extremos(f), est = estofos(f, ext);
+  const vento = new Map();
+  p.ar.time.forEach((t, i) => {
+    if (p.ar.wind_speed_10m[i] == null) return;
+    vento.set(Date.parse(t + "Z"), { kn: Math.round(p.ar.wind_speed_10m[i]), raj: Math.round(p.ar.wind_gusts_10m[i] || 0),
+      de: p.ar.wind_direction_10m[i] || 0, dia: !!p.ar.is_day[i] });
+  });
+  const ventoEm = ms => vento.get(Math.floor(ms / H) * H);
+  return { f, ext, est, ventoEm, quando: p.quando };
+}
+
+// ---------------------------------------------------------------- tela
+function mostrar(M) {
+  const agora = Date.now();
+  let k = 0;
+  for (let i = 0; i < M.f.T.length; i++) if (Math.abs(M.f.T[i] - agora) < Math.abs(M.f.T[k] - agora)) k = i;
+  if (Math.abs(M.f.T[k] - agora) > 2 * H) throw new Error("previsão velha demais");
+  const r = M.f.R[k], fase = faseDe(r), forca = forcaDe(r);
+  const v = M.ventoEm(agora);
+  const prox = M.ext.find(e => e.t > agora);
+  const estAgora = M.est.find(s => s.ini <= agora && agora <= s.fim);
+
+  // agora
+  $("seta").textContent = fase === "enchendo" ? "↑" : fase === "vazando" ? "↓" : "=";
+  $("seta").className = "seta" + (fase === "parada" ? " parada" : "");
+  $("faseTxt").textContent = fase === "enchendo" ? "Enchendo" : fase === "vazando" ? "Vazando" : "Maré parada";
+  $("faseSub").textContent = fase === "enchendo" ? "a água está entrando no canal"
+    : fase === "vazando" ? "a água está saindo do canal pro mar" : `água calma${estAgora ? " até " + hora(estAgora.fim) : ""}`;
+  const n = fase === "parada" ? 0 : { fraca: 1, "média": 2, forte: 3 }[forca];
+  $("bolinhas").textContent = "●".repeat(n) + "○".repeat(3 - n);
+  $("bolinhas").className = "bolinhas" + (forca === "forte" && fase !== "parada" ? " forte" : "");
+  $("forcaTxt").textContent = fase === "parada" ? "quase nada" : forca;
+  if (prox) {
+    $("mudaRot").textContent = prox.alta ? "Maré alta" : "Maré baixa";
+    $("mudaTxt").textContent = `${dia(prox.t) === "hoje" ? "" : dia(prox.t) + ", "}${hora(prox.t)} (em ${duracao(Math.round((prox.t - agora) / MIN))})`;
+  }
+  const aviso = $("aviso");
+  aviso.style.display = "none";
+  if (v) {
+    $("ventoTxt").textContent = `${DIRECOES[Math.round(v.de / 45) % 8]}, ${v.kn} nós (${forcaVento(v.kn)})`;
+    if (relacao(fase, v.de) === "contra" && v.kn >= MAROLA) {
+      aviso.textContent = "⚠ Vento contra a correnteza: água mais mexida agora.";
+      aviso.style.display = "block";
+    } else if (v.raj >= 20) {
+      aviso.textContent = `⚠ Rajadas de vento de até ${v.raj} nós.`;
+      aviso.style.display = "block";
+    }
+  }
+
+  // horários de água calma (próximas 24 h)
+  const js = M.est.filter(s => s.fim >= agora && s.ini <= agora + 24 * H);
+  $("janelas").innerHTML = js.map((s, i) => {
+    let vmax = 0;
+    for (let t = Math.floor(s.ini / H) * H; t <= s.fim; t += H) { const w = M.ventoEm(t); if (w) vmax = Math.max(vmax, w.kn); }
+    const noite = !(M.ventoEm(s.ini + (s.fim - s.ini) / 2) || {}).dia;
+    const ja = s.ini <= agora;
+    const tag = ja ? `<span class="tag agora">AGORA</span>` : vmax > VENTO_OK ? `<span class="tag vento">vento ${vmax} nós</span>`
+      : `<span class="tag ok">vento fraco</span>`;
+    return `<div class="janela${i === 0 ? " proxima" : ""}"><div><div class="h">${hora(s.ini)} – ${hora(s.fim)}</div>`
+      + `<div class="d">${dia(s.ini)} · maré ${s.alta ? "alta" : "baixa"}${noite ? " · noite" : ""}</div></div>${tag}</div>`;
+  }).join("") || `<p class="explica">Nenhum nas próximas horas.</p>`;
+
+  grafico(M, agora);
+
+  // tabela
+  $("tabela").innerHTML = M.ext.filter(e => e.t > agora).slice(0, 6).map(e =>
+    `<tr><td class="tipo ${e.alta ? "alta" : "baixa"}">${e.alta ? "↑ Alta" : "↓ Baixa"}</td><td class="dia">${dia(e.t)}</td><td class="hora">${hora(e.t)}</td></tr>`).join("");
+
+  ["agora", "calma", "grafico", "mares"].forEach(id => $(id).hidden = false);
+}
+
+function grafico(M, agora) {
+  const W = 340, Hh = 170, m = { l: 6, r: 6, t: 28, b: 24 };
+  const ini = agora - 6 * H, fim = agora + 30 * H;
+  const pts = [];
+  M.f.T.forEach((t, i) => { if (t >= ini && t <= fim) pts.push([t, M.f.A[i]]); });
+  const hs = pts.map(p => p[1]), lo = Math.min(...hs) - 0.1, hi = Math.max(...hs) + 0.1;
+  const X = t => m.l + (t - ini) / (fim - ini) * (W - m.l - m.r);
+  const Y = h => m.t + (hi - h) / (hi - lo) * (Hh - m.t - m.b);
+  const base = Hh - m.b;
+  let s = `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="curva da maré de hoje e amanhã">`;
+  // noite
+  for (let t = Math.floor(ini / H) * H; t < fim; t += H) {
+    const w = M.ventoEm(t);
+    if (w && !w.dia) s += `<rect x="${X(Math.max(t, ini))}" y="${m.t - 6}" width="${X(Math.min(t + H, fim)) - X(Math.max(t, ini)) + .5}" height="${base - m.t + 6}" fill="#e9e4d6"/>`;
+  }
+  // água calma
+  M.est.forEach(e => {
+    if (e.fim < ini || e.ini > fim) return;
+    const a = X(Math.max(e.ini, ini)), b = X(Math.min(e.fim, fim));
+    s += `<rect x="${a}" y="${m.t - 6}" width="${Math.max(2, b - a)}" height="${base - m.t + 6}" fill="#ffd98a" opacity=".7"/>`;
+  });
+  // meia-noite
+  for (let t = Math.floor(ini / H) * H; t < fim; t += H) {
+    if (horaDoDia(t) === 0 && t > ini) {
+      s += `<line x1="${X(t)}" x2="${X(t)}" y1="${m.t - 6}" y2="${base}" stroke="#b9b09a" stroke-dasharray="3 3"/>`;
+      s += `<text x="${X(t) + 4}" y="${base + 16}">${dia(t)}</text>`;
+    }
+  }
+  const d = pts.map((p, i) => `${i ? "L" : "M"}${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join("");
+  s += `<path d="${d}L${X(pts[pts.length - 1][0])} ${base}L${X(pts[0][0])} ${base}Z" fill="#1d7a3e" opacity=".12"/>`;
+  s += `<path d="${d}" fill="none" stroke="#1d7a3e" stroke-width="2.5" stroke-linejoin="round"/>`;
+  // marés alta/baixa
+  M.ext.forEach(e => {
+    if (e.t < ini || e.t > fim) return;
+    if (Math.abs(X(e.t) - X(agora)) < 30) { s += `<circle cx="${X(e.t)}" cy="${Y(e.h)}" r="3.5" fill="#fff" stroke="#1d7a3e" stroke-width="2"/>`; return; }
+    const x = Math.min(Math.max(X(e.t), 20), W - 20), y = Y(e.h);
+    s += `<circle cx="${X(e.t)}" cy="${y}" r="3.5" fill="#fff" stroke="#1d7a3e" stroke-width="2"/>`;
+    s += `<text class="ext" x="${x}" y="${e.alta ? y - 9 : y + 18}" text-anchor="middle">${hora(e.t)}</text>`;
+  });
+  // agora
+  const ka = pts.reduce((b, p) => Math.abs(p[0] - agora) < Math.abs(b[0] - agora) ? p : b, pts[0]);
+  s += `<line x1="${X(agora)}" x2="${X(agora)}" y1="${m.t - 10}" y2="${base}" stroke="#14261c" stroke-width="1.5"/>`;
+  s += `<circle cx="${X(agora)}" cy="${Y(ka[1])}" r="6" fill="#14261c" stroke="#fff" stroke-width="2"/>`;
+  s += `<text x="${X(agora)}" y="${m.t - 14}" text-anchor="middle" style="fill:#14261c;font-weight:700">agora</text>`;
+  s += `</svg>`;
+  $("svg").innerHTML = s;
+}
+
+// ---------------------------------------------------------------- ciclo
+let M = null;
+function estado(txt, ruim) { $("estado").textContent = txt; $("estado").className = ruim ? "ruim" : ""; }
+function redesenhar() {
+  if (!M) return;
+  try {
+    mostrar(M);
+    const idade = Math.round((Date.now() - M.quando) / MIN);
+    estado(idade < 30 ? `Atualizado às ${hora(M.quando)}` : `Previsão baixada ${dia(M.quando)} às ${hora(M.quando)}`, idade > 24 * 60);
+  } catch (e) { estado("Previsão antiga demais. Toque em Atualizar com internet.", true); }
+}
+async function atualizar() {
+  const b = $("atualizar");
+  b.classList.add("girando");
+  try {
+    M = montar(await baixar());
+    redesenhar();
+  } catch (e) {
+    if (M) { redesenhar(); estado(`Sem internet agora · mostrando a previsão de ${dia(M.quando)} às ${hora(M.quando)}`, true); }
+    else estado("Não consegui baixar a maré. Confira a internet e toque em Atualizar.", true);
+  } finally { b.classList.remove("girando"); }
+}
+$("atualizar").addEventListener("click", atualizar);
+const velho = guardado();
+if (velho) { try { M = montar(velho); redesenhar(); } catch (e) {} }
+if (!M || Date.now() - M.quando > 20 * MIN) atualizar();
+setInterval(() => { if (document.visibilityState === "visible") { Date.now() - (M ? M.quando : 0) > 30 * MIN ? atualizar() : redesenhar(); } }, 60e3);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { redesenhar(); if (!M || Date.now() - M.quando > 30 * MIN) atualizar(); } });
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
