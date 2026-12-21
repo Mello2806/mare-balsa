@@ -383,7 +383,7 @@ if (velho) { try { M = montar(velho); redesenhar(); } catch (e) {} }
 if (!M || Date.now() - M.quando > 20 * MIN) atualizar();
 setInterval(() => { if (document.visibilityState === "visible") { Date.now() - (M ? M.quando : 0) > 30 * MIN ? atualizar() : redesenhar(); } }, 60e3);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { redesenhar(); if (!M || Date.now() - M.quando > 30 * MIN) atualizar(); } });
-if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js");
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});  // sem ele só não abre a página sem sinal; os dados continuam guardados
 </script>
 </body>
 </html>
