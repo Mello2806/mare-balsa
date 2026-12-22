@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Maré da balsa</title>
-<meta name="description" content="Maré, correnteza e vento no canal da balsa Santos ↔ Guarujá">
+<title>Maré da barca</title>
+<meta name="description" content="Maré, correnteza e vento no canal da barca Santos (centro) ↔ Vicente de Carvalho">
 <meta name="theme-color" content="#17462b">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone-192.png">
@@ -95,8 +95,8 @@
 <main>
   <header>
     <div>
-      <h1>Maré da balsa</h1>
-      <p>Santos ↔ Guarujá · Ponta da Praia</p>
+      <h1>Maré da barca</h1>
+      <p>Santos (centro) ↔ Vicente de Carvalho</p>
     </div>
     <button id="atualizar" aria-label="Atualizar"><span>↻</span> Atualizar</button>
   </header>
@@ -138,8 +138,8 @@
 <script>
 "use strict";
 // ---------------------------------------------------------------- ajustes
-const LAT = -23.986, LON = -46.296;   // canal, na altura da balsa
-const EIXO = 345;                      // rumo do canal no sentido do porto (para onde a enchente corre)
+const LAT = -23.9357, LON = -46.3164; // canal, na travessia da barca
+const EIXO = 30;                       // rumo do canal no sentido do porto (para onde a enchente corre)
 const ESTOFO = 0.08;                   // m/h: abaixo disso a maré está quase parada
 const FORCA = [0.08, 0.22];            // fraca < 0,08 ≤ média < 0,22 ≤ forte (m/h)
 const VENTO_OK = 12, MAROLA = 8;       // nós
@@ -147,7 +147,7 @@ const TZ = "America/Sao_Paulo";
 const BASE = `latitude=${LAT}&longitude=${LON}&timezone=GMT&past_days=1&forecast_days=3`;
 const URL_MAR = `https://marine-api.open-meteo.com/v1/marine?${BASE}&hourly=sea_level_height_msl&cell_selection=sea`;
 const URL_AR = `https://api.open-meteo.com/v1/forecast?${BASE}&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m,is_day&wind_speed_unit=kn`;
-const GUARDADO = "mare-balsa-v1";
+const GUARDADO = "mare-barca-v1";
 const H = 3600e3, MIN = 60e3;
 
 const $ = id => document.getElementById(id);

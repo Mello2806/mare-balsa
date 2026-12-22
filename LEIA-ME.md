@@ -1,6 +1,6 @@
-# Maré da balsa
+# Maré da barca
 
-Maré, correnteza e vento no canal da balsa Santos ↔ Guarujá (Ponta da Praia ↔ Vicente de Carvalho), numa página simples para celular.
+Maré, correnteza e vento no canal da barca Santos (centro) ↔ Vicente de Carvalho, numa página simples para celular.
 
 - Mostra se a maré está enchendo, vazando ou parada, a força da correnteza, a hora da próxima maré alta ou baixa e o vento. Avisa quando o vento está contra a correnteza.
 - Lista os horários de água mais calma (perto da maré alta e da baixa) nas próximas 24 h.

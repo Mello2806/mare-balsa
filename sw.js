@@ -1,5 +1,5 @@
 // Guarda a página para abrir mesmo sem sinal (a previsão fica guardada no próprio celular).
-const CACHE = "mare-balsa-v1";
+const CACHE = "mare-balsa-v2";
 const ARQUIVOS = ["./", "./index.html", "./manifest.webmanifest", "./icone-192.png", "./icone-180.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQUIVOS))); self.skipWaiting(); });
 self.addEventListener("activate", e => {

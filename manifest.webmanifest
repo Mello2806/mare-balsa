@@ -1,7 +1,7 @@
 {
-  "name": "Maré da balsa",
+  "name": "Maré da barca",
   "short_name": "Maré",
-  "description": "Maré, correnteza e vento no canal da balsa Santos ↔ Guarujá",
+  "description": "Maré, correnteza e vento no canal da barca Santos (centro) ↔ Vicente de Carvalho",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
